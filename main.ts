@@ -88,11 +88,13 @@ function main() {
 
   const parsed = data.posts.map((raw, i) => parseItem(raw, i, problems));
 
-  // The whole list must come from a single X account.
+  // The whole list must come from a single X account. Handles compare
+  // case-insensitively: X treats @SJWLOWIC and @sjwlowic as one account,
+  // so a list mixing cases must not read as two accounts.
   const handles = new Set(
     parsed
       .filter((p) => p !== null && p.handle !== null)
-      .map((p) => p.handle),
+      .map((p) => p.handle.toLowerCase()),
   );
   if (handles.size > 1) {
     problems.push(
@@ -121,6 +123,7 @@ function main() {
   }
 
   // A short summary per post, so the run log shows what was checked.
+  // The handle prints as written in POSTS.json, not lowercased.
   for (const p of parsed) {
     if (p === null) continue;
     console.log(
